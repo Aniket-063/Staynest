@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useReviews } from '../../hooks/useReviews'
 import { useAuth } from '../../context/AuthContext'
 
 function StarPicker({ value, onChange }) {
@@ -38,8 +37,7 @@ function ReviewCard({ review }) {
   )
 }
 
-export default function ReviewSection({ listingId }) {
-  const { reviews, loading, addReview } = useReviews(listingId)
+export default function ReviewSection({ reviews, loading, addReview }) {
   const { user } = useAuth()
   const [showForm, setShowForm] = useState(false)
   const [rating, setRating]     = useState(0)
