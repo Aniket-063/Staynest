@@ -25,11 +25,13 @@ export default function BookingSummary({ listing, checkIn, checkOut, guests, bre
           <p className="text-sm text-gray-400 dark:text-slate-500 mt-1">
             📍 {listing.location?.city}, {listing.location?.country}
           </p>
-          <div className="flex gap-3 mt-1 text-xs text-gray-400 dark:text-slate-500">
-            <span>⭐ {listing.rating}</span>
-            <span>·</span>
-            <span>{listing.reviewCount} reviews</span>
-          </div>
+          {listing.reviewCount > 0 && (
+            <div className="flex gap-3 mt-1 text-xs text-gray-400 dark:text-slate-500">
+              <span>⭐ {listing.rating}</span>
+              <span>·</span>
+              <span>{listing.reviewCount} reviews</span>
+            </div>
+          )}
         </div>
       </div>
 
