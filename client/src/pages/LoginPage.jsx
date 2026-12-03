@@ -1,7 +1,14 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
+
+// 875 seconds -> "14:35"
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60)
+  const s = totalSeconds % 60
+  return `${m}:${String(s).padStart(2, '0')}`
+}
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' })
@@ -10,13 +17,36 @@ export default function LoginPage() {
   const [needsVerification, setNeedsVerification] = useState(false)
   const [unverifiedEmail, setUnverifiedEmail] = useState('')
   const [resendStatus, setResendStatus] = useState({ loading: false, message: '', error: '' })
+
+  // Rate limit lock: kab tak block hai (timestamp) aur abhi ka time (har second update)
+  const [lockUntil, setLockUntil] = useState(0)
+  const [now, setNow] = useState(Date.now())
+
   const { login } = useAuth()
   const navigate = useNavigate()
+
+  const remaining = lockUntil ? Math.max(0, Math.ceil((lockUntil - now) / 1000)) : 0
+  const isLocked = remaining > 0
+
+  // Lock active hone par har second timer update karo
+  useEffect(() => {
+    if (!lockUntil) return
+    const id = setInterval(() => {
+      const t = Date.now()
+      setNow(t)
+      if (t >= lockUntil) {
+        setLockUntil(0) // timer khatam, form wapas khul jayega
+        clearInterval(id)
+      }
+    }, 1000)
+    return () => clearInterval(id)
+  }, [lockUntil])
 
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (isLocked) return
     setError('')
     setNeedsVerification(false)
     setResendStatus({ loading: false, message: '', error: '' })
@@ -27,7 +57,13 @@ export default function LoginPage() {
       navigate('/')
     } catch (err) {
       const resp = err.response?.data
-      if (resp?.needsVerification) {
+      if (err.response?.status === 429) {
+        // Server ne bataya kitne second baad try kar sakte hain
+        const seconds = Number(resp?.retryAfter) || 900
+        setNow(Date.now())
+        setLockUntil(Date.now() + seconds * 1000)
+        setError('')
+      } else if (resp?.needsVerification) {
         setNeedsVerification(true)
         setUnverifiedEmail(resp.email || form.email)
         setError(resp.message || 'Please verify your email address to log in.')
@@ -69,6 +105,15 @@ export default function LoginPage() {
           <p className="text-gray-500 dark:text-slate-400">Sign in to your StayNest account</p>
         </div>
         <div className="card p-8 shadow-xl">
+          {/* Rate limit countdown */}
+          {isLocked && (
+            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 rounded-xl px-4 py-4 text-sm mb-5 text-center">
+              <p className="font-semibold">🔒 Too many failed login attempts</p>
+              <p className="mt-1">Please try again in</p>
+              <p className="text-3xl font-bold tabular-nums mt-1">{formatTime(remaining)}</p>
+            </div>
+          )}
+
           {error && (
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 rounded-xl px-4 py-3 text-sm mb-5">
               <p>{error}</p>
@@ -109,7 +154,8 @@ export default function LoginPage() {
                 onChange={handleChange}
                 placeholder="you@example.com"
                 required
-                className="input-field"
+                disabled={isLocked}
+                className="input-field disabled:opacity-60"
               />
             </div>
             <div>
@@ -123,15 +169,16 @@ export default function LoginPage() {
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="input-field"
+                disabled={isLocked}
+                className="input-field disabled:opacity-60"
               />
             </div>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || isLocked}
               className="btn-primary w-full py-3.5 text-base mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? 'Signing in…' : 'Sign In'}
+              {isLocked ? `Try again in ${formatTime(remaining)}` : loading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
           <p className="text-center text-sm text-gray-500 dark:text-slate-400 mt-5">

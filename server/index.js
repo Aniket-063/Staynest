@@ -14,6 +14,12 @@ const { errorHandler } = require('./middleware/errorHandler')
 
 const app  = express()
 const PORT = process.env.PORT || 5000
+const helmet = require('helmet')
+const { apiLimiter } = require('./middleware/rateLimit.middleware')
+
+app.set('trust proxy', 1)   // deploy par (Render/Railway) zaroori
+app.use(helmet())
+app.use('/api', apiLimiter)
 
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }))
 
