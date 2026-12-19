@@ -3,16 +3,17 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
 
+const INITIAL_GREETING = "Hi! I'm your StayNest travel assistant 🏡✨ Ask me anything about travel destinations, property recommendations, or trip planning!"
+
+const createInitialMessages = () => [
+  { role: 'assistant', content: INITIAL_GREETING },
+]
+
 export default function ChatWidget() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [isOpen, setIsOpen]     = useState(false)
-  const [messages, setMessages] = useState([
-    {
-      role: 'assistant',
-      content: "Hi! I'm your StayNest travel assistant 🏡✨ Ask me anything about travel destinations, property recommendations, or trip planning!"
-    }
-  ])
+  const [messages, setMessages] = useState(createInitialMessages)
   const [input, setInput]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [error, setError]       = useState('')
@@ -66,10 +67,7 @@ export default function ChatWidget() {
   }
 
   const clearChat = () => {
-    setMessages([{
-      role: 'assistant',
-      content: "Hi! I'm your StayNest travel assistant 🏡✨ Ask me anything about travel destinations, property recommendations, or trip planning!"
-    }])
+    setMessages(createInitialMessages())
     setError('')
   }
 

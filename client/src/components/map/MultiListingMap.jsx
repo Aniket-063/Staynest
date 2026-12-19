@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import 'leaflet/dist/leaflet.css'
 import './map.css'
+import { getListingImages } from '../../utils/listingImages'
 
 // Fix Leaflet default icon in Vite
 delete L.Icon.Default.prototype._getIconUrl
@@ -46,6 +47,7 @@ function FitBounds({ listings }) {
 }
 
 export default function MultiListingMap({ listings = [], activeId = null }) {
+  const location = useLocation()
   const valid = listings.filter(l => l.location?.lat && l.location?.lng)
   const center = valid.length ? [valid[0].location.lat, valid[0].location.lng] : [20, 0]
   
@@ -70,10 +72,14 @@ export default function MultiListingMap({ listings = [], activeId = null }) {
             icon={createPriceMarker(listing.price, listing._id === activeId)}
           >
             <Popup className="staynest-popup" minWidth={200}>
-              <Link to={`/listing/${listing._id}`} className="block p-1 no-underline group">
+              <Link
+                to={`/listing/${listing._id}`}
+                state={{ returnTo: `${location.pathname}${location.search}` }}
+                className="block p-1 no-underline group"
+              >
                 {listing.images?.[0] && (
                   <img
-                    src={listing.images[0]}
+                    src={getListingImages(listing)[0]}
                     alt={listing.title}
                     className="w-full h-28 object-cover rounded-lg mb-2"
                   />

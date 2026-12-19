@@ -23,27 +23,6 @@ export function useMyBookings() {
   return { bookings, loading, error, refetch: fetch }
 }
 
-export function useCreateBooking() {
-  const [loading, setLoading] = useState(false)
-  const [error, setError]     = useState(null)
-
-  const createBooking = useCallback(async (payload) => {
-    setLoading(true)
-    setError(null)
-    try {
-      const { data } = await api.post('/bookings', payload)
-      return data
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Booking failed'
-      setError(msg)
-      throw new Error(msg)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-  return { createBooking, loading, error }
-}
-
 export function useCancelBooking() {
   const [loading, setLoading] = useState(false)
   const cancelBooking = useCallback(async (bookingId) => {

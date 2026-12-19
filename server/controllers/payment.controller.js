@@ -8,7 +8,7 @@ const Listing = require('../models/Listing.model')
 
 const { findConflict } = require('../utils/availability')
 const { withListingLock } = require('../utils/bookingLock')
-const { bookingEvents } = require('../utils/bookingEvents')
+const { bookingEvents, emitBookingConfirmed } = require('../utils/bookingEvents')
 
 const LOCK_LEASE_MS = 2 * 60 * 1000
 
@@ -530,11 +530,7 @@ async function verifyPayment(req, res) {
         // withTransaction resolves only after successful commit.
         // Emit event AFTER commit, never inside the transaction.
         if (newlyConfirmed) {
-          bookingEvents.emit('bookingConfirmed', {
-            listingId: String(listingId),
-            checkIn: new Date(initialBooking.checkIn),
-            checkOut: new Date(initialBooking.checkOut),
-          })
+          emitBookingConfirmed(initialBooking)
         }
 
       } finally {

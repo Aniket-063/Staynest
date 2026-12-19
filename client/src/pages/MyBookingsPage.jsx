@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useMyBookings, useCancelBooking } from '../hooks/useBookings'
 import LoadingSpinner from '../components/common/LoadingSpinner'
+import { getListingImages } from '../utils/listingImages'
 
 const STATUS_STYLES = {
   pending:   'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-800',
@@ -69,6 +70,7 @@ function CancelModal({ booking, onConfirm, onClose, cancelling }) {
 }
 
 export default function MyBookingsPage() {
+  const location = useLocation()
   const { bookings, loading, error, refetch } = useMyBookings()
   const { cancelBooking, loading: cancelling } = useCancelBooking()
 
@@ -112,6 +114,13 @@ export default function MyBookingsPage() {
         />
       )}
 
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-slate-400 hover:text-brand-500 mb-6 transition-colors"
+      >
+        ← Back to listings
+      </Link>
+
       <div className="mb-8">
         <h1 className="font-display text-3xl font-bold text-gray-900 dark:text-white">My Bookings</h1>
         <p className="text-gray-500 dark:text-slate-400 mt-1">
@@ -142,9 +151,13 @@ export default function MyBookingsPage() {
         <div className="space-y-5">
           {activeBookings.map(booking => (
             <div key={booking._id} className="card p-5 flex flex-col sm:flex-row gap-5">
-              <Link to={`/listing/${booking.listing?._id}`} className="shrink-0">
+              <Link
+                to={`/listing/${booking.listing?._id}`}
+                state={{ returnTo: `${location.pathname}${location.search}` }}
+                className="shrink-0"
+              >
                 <img
-                  src={booking.listing?.images?.[0] || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=300&q=70'}
+                  src={getListingImages(booking.listing)[0]}
                   alt={booking.listing?.title}
                   className="w-full sm:w-32 h-32 object-cover rounded-xl"
                 />
@@ -154,6 +167,7 @@ export default function MyBookingsPage() {
                   <div>
                     <Link
                       to={`/listing/${booking.listing?._id}`}
+                      state={{ returnTo: `${location.pathname}${location.search}` }}
                       className="font-semibold text-gray-900 dark:text-white hover:text-brand-500 transition-colors"
                     >
                       {booking.listing?.title || 'Listing'}

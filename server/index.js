@@ -23,8 +23,6 @@ app.use('/api', apiLimiter)
 
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }))
 
-// ── Stripe webhook needs raw body ────────────────────────────────
-app.use('/api/payments/webhook', express.raw({ type: 'application/json' }), (req, _res, next) => { req.rawBody = req.body; next() })
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use('/api/chat', chatRoutes)

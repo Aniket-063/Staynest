@@ -1,33 +1,6 @@
 const Booking = require('../models/Booking.model')
 const Listing = require('../models/Listing.model')
 
-async function createBooking(req, res) {
-  const { listingId, checkIn, checkOut, guests } = req.body
-  const listing = await Listing.findById(listingId)
-  if (!listing) return res.status(404).json({ message: 'Listing not found' })
-  if (guests > listing.maxGuests) return res.status(400).json({ message: `This listing allows max ${listing.maxGuests} guests` })
-  
-  const conflict = await Booking.findOne({
-    listing: listingId,
-    status:  { $in: ['pending', 'confirmed'] },
-    $or: [
-      { checkIn:  { $lt: new Date(checkOut), $gte: new Date(checkIn) } },
-      { checkOut: { $gt: new Date(checkIn),  $lte: new Date(checkOut) } },
-      { checkIn:  { $lte: new Date(checkIn) }, checkOut: { $gte: new Date(checkOut) } },
-    ],
-  })
-  if (conflict) return res.status(409).json({ message: 'These dates are already booked' })
-  
-  const nights = Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24))
-  const totalPrice = listing.price * nights
-  const booking = await Booking.create({ listing: listingId, guest: req.user.id, checkIn, checkOut, guests, totalPrice, status: 'pending' })
-  const populated = await booking.populate([
-    { path: 'listing', select: 'title images location price' },
-    { path: 'guest',   select: 'name email' },
-  ])
-  res.status(201).json(populated)
-}
-
 async function getMyBookings(req, res) {
   const cutoff = new Date(Date.now() - 15 * 60 * 1000)
   const bookings = await Booking.find({
@@ -63,4 +36,4 @@ async function getHostBookings(req, res) {
   res.json(bookings)
 }
 
-module.exports = { createBooking, getMyBookings, getBooking, cancelBooking, getHostBookings }
+module.exports = { getMyBookings, getBooking, cancelBooking, getHostBookings }

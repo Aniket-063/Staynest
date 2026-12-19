@@ -27,6 +27,13 @@ export default function WishlistPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-slate-400 hover:text-brand-500 mb-6 transition-colors"
+      >
+        ← Back to listings
+      </Link>
+
       <h1 className="font-display text-3xl font-bold text-gray-900 dark:text-white">My Wishlist</h1>
       <p className="text-gray-500 dark:text-slate-400 mt-1 mb-8">
         {visible.length} saved place{visible.length !== 1 ? 's' : ''}

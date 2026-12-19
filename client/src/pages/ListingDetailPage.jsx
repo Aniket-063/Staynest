@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useLocation } from 'react-router-dom'
 import ListingMap from '../components/map/ListingMap'
 import { useState } from 'react'
 import { useListing } from '../hooks/useListing'
@@ -7,6 +7,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner'
 import ReviewSection from '../components/listing/ReviewSection'
 // Naya BookingCard import kar liya gaya hai
 import BookingCard from '../components/listing/BookingCard'
+import { getListingImages } from '../utils/listingImages'
 
 const AMENITY_ICONS = {
   wifi: '📶', pool: '🏊', gym: '💪', kitchen: '🍳',
@@ -15,6 +16,8 @@ const AMENITY_ICONS = {
 
 export default function ListingDetailPage() {
   const { id } = useParams()
+  const location = useLocation()
+  const returnTo = location.state?.returnTo || '/'
   const { listing, loading, error } = useListing(id)
   // Reviews yahin fetch hote hain taaki upar ki rating line aur neeche ki list
   // dono ek hi data use karein (review dete hi dono turant update honge)
@@ -43,11 +46,11 @@ export default function ListingDetailPage() {
   if (!data) return (
     <div className="text-center py-32">
       <p className="text-gray-500">Listing not found.</p>
-      <Link to="/" className="text-brand-500 hover:underline mt-2 block">← Back to listings</Link>
+      <Link to={returnTo} className="text-brand-500 hover:underline mt-2 block">← Back to results</Link>
     </div>
   )
 
-  const images = data.images?.length ? data.images : [mockListing.images[0]]
+  const images = data.images?.length ? getListingImages(data) : [mockListing.images[0]]
 
   // Live rating/count: reviews load hone tak database wala value, uske baad asli reviews se
   const liveCount = reviews.length
@@ -60,8 +63,8 @@ export default function ListingDetailPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Back */}
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-slate-400 hover:text-brand-500 mb-6 transition-colors">
-        ← Back to listings
+      <Link to={returnTo} className="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-slate-400 hover:text-brand-500 mb-6 transition-colors">
+        ← Back to results
       </Link>
 
       {/* Title */}

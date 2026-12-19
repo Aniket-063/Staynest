@@ -1,8 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-export default function PriceFilter({ onApply }) {
-  const [min, setMin] = useState('')
-  const [max, setMax] = useState('')
+export default function PriceFilter({ minPrice = '', maxPrice = '', onApply }) {
+  const [min, setMin] = useState(minPrice)
+  const [max, setMax] = useState(maxPrice)
+
+  useEffect(() => {
+    setMin(minPrice)
+    setMax(maxPrice)
+  }, [minPrice, maxPrice])
 
   const handleApply = () => {
     onApply({ minPrice: min, maxPrice: max })

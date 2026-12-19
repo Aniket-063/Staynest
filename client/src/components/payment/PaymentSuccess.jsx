@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Confetti from './Confetti'
 import SuccessCheckmark from './SuccessCheckmark'
+import { getListingImages } from '../../utils/listingImages'
 
 function formatDate(d) {
   return new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -28,7 +29,7 @@ export default function PaymentSuccess({ booking, listing, breakdown }) {
           {listing && (
             <div className="flex gap-4 items-center pb-4 border-b border-gray-100 dark:border-slate-700">
               <img
-                src={listing.images?.[0]}
+                src={getListingImages(listing)[0]}
                 alt={listing.title}
                 className="w-16 h-14 rounded-xl object-cover shrink-0"
               />

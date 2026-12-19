@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { getListingImages } from '../../utils/listingImages'
 
 function formatDate(d) {
   if (!d) return '—'
@@ -7,7 +8,7 @@ function formatDate(d) {
 
 export default function BookingSummary({ listing, checkIn, checkOut, guests, breakdown }) {
   if (!listing) return null
-  const image = listing.images?.[0] || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&q=70'
+  const image = getListingImages(listing)[0]
 
   return (
     <div className="space-y-5">

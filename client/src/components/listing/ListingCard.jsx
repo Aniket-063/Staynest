@@ -1,18 +1,18 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
+import { getListingImages } from '../../utils/listingImages'
 
 export default function ListingCard({ listing }) {
   const [imgIdx, setImgIdx] = useState(0)
   const { user } = useAuth()
   const { isWishlisted, toggle } = useWishlist()
+  const location = useLocation()
   const navigate = useNavigate()
   const wishlisted = isWishlisted(listing._id)
   
-  const images = listing.images?.length ? listing.images : [
-    'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80'
-  ]
+  const images = getListingImages(listing)
 
   const prevImg = (e) => {
     e.preventDefault()
@@ -25,7 +25,11 @@ export default function ListingCard({ listing }) {
   }
 
   return (
-    <Link to={`/listing/${listing._id}`} className="group block">
+    <Link
+      to={`/listing/${listing._id}`}
+      state={{ returnTo: `${location.pathname}${location.search}` }}
+      className="group block"
+    >
       {/* Image */}
       <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100 dark:bg-slate-800 mb-3">
         <img
