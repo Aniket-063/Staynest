@@ -31,6 +31,11 @@ export default function RegisterPage() {
       if (err.response?.data?.needsVerification) {
         setSubmittedEmail(form.email)
         setEmailSent(true)
+        setResendStatus({
+          loading: false,
+          message: '',
+          error: err.response.data.message || 'Your account was created, but the verification email could not be sent.',
+        })
       } else {
         setError(err.response?.data?.message || 'Registration failed. Please try again.')
       }
@@ -78,8 +83,9 @@ export default function RegisterPage() {
                 Verification link sent!
               </h2>
               <p className="text-gray-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
-                We've sent an email to <strong className="text-gray-900 dark:text-white">{submittedEmail}</strong>.
-                Please check your inbox and click the verification button to activate your account.
+                {resendStatus.error
+                  ? <>We couldn't send the verification email to <strong className="text-gray-900 dark:text-white">{submittedEmail}</strong>. You can retry below.</>
+                  : <>We've sent an email to <strong className="text-gray-900 dark:text-white">{submittedEmail}</strong>. Please check your inbox and click the verification button to activate your account.</>}
               </p>
 
               {resendStatus.message && (
