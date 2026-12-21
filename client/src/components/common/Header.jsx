@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 
 export default function Header() {
   const { theme, toggleTheme } = useTheme()
-  const { user, logout } = useAuth()
+  const { user, logout, authLoading } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const navigate = useNavigate()
@@ -59,7 +59,9 @@ export default function Header() {
             {theme === 'dark' ? '☀️' : '🌙'}
           </button>
           
-          {user ? (
+          {authLoading ? (
+            <div className="w-24 h-9 rounded-xl bg-gray-100 dark:bg-slate-800 animate-pulse" aria-label="Checking session" />
+          ) : user ? (
             <div className="relative">
               <button
                 onClick={() => setMenuOpen(o => !o)}
