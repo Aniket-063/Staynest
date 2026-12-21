@@ -41,7 +41,7 @@ async function register(req, res) {
   const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173'
   const verificationUrl = `${clientUrl}/verify-email?token=${rawToken}`
 
-  // Send verification email
+  // Send verification email. Keep the account so the user can retry delivery.
   try {
     await sendVerificationEmail({
       to: user.email,
@@ -49,7 +49,13 @@ async function register(req, res) {
       verificationUrl,
     })
   } catch (err) {
-    console.error('Error sending verification email:', err)
+    console.error('Error sending verification email:', err.message)
+    return res.status(502).json({
+      success: false,
+      message: 'Your account was created, but the verification email could not be sent. Please try resending it.',
+      needsVerification: true,
+      email: user.email,
+    })
   }
 
   res.status(201).json({
@@ -132,7 +138,7 @@ async function resendVerification(req, res) {
       verificationUrl,
     })
   } catch (err) {
-    console.error('Error resending verification email:', err)
+    console.error('Error resending verification email:', err.message)
     return res.status(500).json({ message: 'Failed to send verification email. Please try again later.' })
   }
 
