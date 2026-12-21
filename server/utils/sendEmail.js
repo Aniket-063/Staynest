@@ -1,30 +1,4 @@
-const nodemailer = require('nodemailer')
-
-/**
- * Creates nodemailer transporter.
- * If EMAIL_USER and EMAIL_PASS are set in .env, sends real email via SMTP.
- * Otherwise logs link to console for easy development/testing without crashing.
- */
-function getTransporter() {
-  if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-    return nodemailer.createTransport({
-      host: process.env.EMAIL_HOST || 'smtp-relay.brevo.com',
-      port: Number(process.env.EMAIL_PORT) || 587,
-      secure: false, // port 587 pe false hi rehta hai
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    })
-  }
-  return null
-}
-
-/**
- * Sends branded verification email with verification link.
- */
 async function sendVerificationEmail({ to, name, verificationUrl }) {
-  const transporter = getTransporter()
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -77,26 +51,37 @@ async function sendVerificationEmail({ to, name, verificationUrl }) {
     </html>
   `
 
-  if (!transporter) {
-    console.log('\n============================================================')
-    console.log('📧 [EMAIL SIMULATION - SMTP NOT CONFIGURED]')
-    console.log(`To: ${to}`)
-    console.log(`Subject: Verify your StayNest account`)
-    console.log(`🔗 Verification Link: ${verificationUrl}`)
-    console.log('💡 Note: Set EMAIL_USER & EMAIL_PASS in server/.env to send real emails.')
-    console.log('============================================================\n')
-    return { success: true, simulated: true }
+  const apiKey = process.env.BREVO_API_KEY
+  const senderEmail = process.env.EMAIL_FROM
+
+  if (!apiKey || !senderEmail) {
+    throw new Error('Brevo email configuration is missing (BREVO_API_KEY or EMAIL_FROM).')
   }
 
-  const mailOptions = {
-    from: `"StayNest" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
-    to,
-    subject: '🏡 Verify your StayNest account',
-    html: htmlContent,
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'accept': 'application/json',
+      'api-key': apiKey,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: { name: 'StayNest', email: senderEmail },
+      to: [{ email: to, name: name || 'Traveler' }],
+      subject: '🏡 Verify your StayNest account',
+      htmlContent,
+    }),
+    signal: AbortSignal.timeout(15000),
+  })
+
+  if (!response.ok) {
+    const responseText = await response.text()
+    console.error('Brevo email API failed:', response.status, responseText.slice(0, 500))
+    throw new Error(`Email provider rejected the request (HTTP ${response.status}).`)
   }
 
-  const info = await transporter.sendMail(mailOptions)
-  return { success: true, messageId: info.messageId }
+  const result = await response.json()
+  return { success: true, messageId: result.messageId || null }
 }
 
 module.exports = { sendVerificationEmail }
