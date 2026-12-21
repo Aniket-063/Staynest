@@ -181,9 +181,8 @@ async function login(req, res) {
 
 // GET /api/auth/me (protected)
 async function getMe(req, res) {
-  const user = await User.findById(req.user.id).select('-__v')
-  if (!user) return res.status(404).json({ message: 'User not found' })
-  res.json(user)
+  // protect middleware has already verified the JWT and loaded this user.
+  res.json(req.user)
 }
 
 // PUT /api/auth/me (protected)
